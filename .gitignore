@@ -1,0 +1,9 @@
+*.exe
+*.o
+*.obj
+*.out
+*.cbp
+*.layout
+bin/
+obj/
+.vscode/

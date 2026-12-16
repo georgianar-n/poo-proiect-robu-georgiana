@@ -458,3 +458,157 @@ public:
         cout << "Raportul a fost salvat cu succes in '" << numeFisier << "'.\n";
     }
 };
+// ============================================================================
+// FUNCTII HELPER PENTRU VALIDAREA CITIRII DIN CONSOLA (Cerinta 10)
+// ============================================================================
+int citesteIntValid(const string& mesaj) {
+    int val;
+    while (true) {
+        cout << mesaj;
+        if (cin >> val) {
+            return val;
+        }
+        cout << "Input invalid! Introduceti un numar intreg.\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+}
+
+double citesteDoubleValid(const string& mesaj) {
+    double val;
+    while (true) {
+        cout << mesaj;
+        if (cin >> val) {
+            return val;
+        }
+        cout << "Input invalid! Introduceti o valoare numerica.\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+}
+
+// ============================================================================
+// FUNCTIA MAIN (MENIU INTERACTIV)
+// ============================================================================
+int main() {
+    Magazin magazin("TechFood Store");
+    magazin.incarcaDinFisier("date.in");
+
+    int optiune = -1;
+    while (optiune != 0) {
+        cout << "\n================ MENIU MAGAZIN ONLINE ================\n";
+        cout << "1. Afiseaza toate produsele\n";
+        cout << "2. Adauga produs nou (Alimentar / Electronic)\n";
+        cout << "3. Cauta produs (dupa ID sau Nume)\n";
+        cout << "4. Modifica pret si stoc produs\n";
+        cout << "5. Sterge produs dupa ID\n";
+        cout << "6. Aplica reducere unui produs (supraincarcare)\n";
+        cout << "7. Afiseaza statistici magazin\n";
+        cout << "8. Salveaza raport in 'raport.out'\n";
+        cout << "0. Iesire\n";
+        cout << "======================================================\n";
+
+        optiune = citesteIntValid("Alegeti o optiune: ");
+
+        switch (optiune) {
+            case 1:
+                magazin.afiseazaToate();
+                break;
+
+            case 2: {
+                int tip = citesteIntValid("Tip produs (1 = Alimentar, 2 = Electronic): ");
+                if (tip != 1 && tip != 2) {
+                    cout << "Tip invalid! Alegeti 1 sau 2.\n";
+                    break;
+                }
+                int id = citesteIntValid("ID produs (>0): ");
+                if (id <= 0) { cout << "ID invalid!\n"; break; }
+
+                string nume;
+                cout << "Nume produs (fara spatii, ex: Laptop_Asus): ";
+                cin >> nume;
+
+                double pret = citesteDoubleValid("Pret baza (>0): ");
+                int stoc = citesteIntValid("Stoc (>=0): ");
+                if (pret <= 0 || stoc < 0) {
+                    cout << "Date invalide! Pretul trebuie > 0 si stocul >= 0.\n";
+                    break;
+                }
+
+                if (tip == 1) {
+                    string dataExp;
+                    cout << "Data expirare (YYYY-MM-DD): ";
+                    cin >> dataExp;
+                    int bio = citesteIntValid("Este BIO? (1 = Da, 0 = Nu): ");
+                    magazin.adaugaProdus(new ProdusAlimentar(id, nume, pret, stoc, dataExp, bio == 1));
+                } else {
+                    int garantie = citesteIntValid("Luni garantie (>=0): ");
+                    double timbru = citesteDoubleValid("Taxa timbru verde (>=0): ");
+                    magazin.adaugaProdus(new ProdusElectronic(id, nume, pret, stoc, garantie, timbru));
+                }
+                break;
+            }
+
+            case 3: {
+                int modCautare = citesteIntValid("Cautare dupa: 1 = ID, 2 = Nume: ");
+                if (modCautare == 1) {
+                    int id = citesteIntValid("Introduceti ID-ul: ");
+                    magazin.cautaProdus(id);
+                } else if (modCautare == 2) {
+                    string nume;
+                    cout << "Introduceti numele (sau o parte din nume): ";
+                    cin >> nume;
+                    magazin.cautaProdus(nume);
+                } else {
+                    cout << "Optiune de cautare invalida!\n";
+                }
+                break;
+            }
+
+            case 4: {
+                int id = citesteIntValid("ID-ul produsului de modificat: ");
+                double pretNou = citesteDoubleValid("Noul pret de baza: ");
+                int stocNou = citesteIntValid("Noul stoc: ");
+                magazin.modificaProdus(id, pretNou, stocNou);
+                break;
+            }
+
+            case 5: {
+                int id = citesteIntValid("ID-ul produsului de sters: ");
+                magazin.stergeProdus(id);
+                break;
+            }
+
+            case 6: {
+                int id = citesteIntValid("ID-ul produsului: ");
+                int tipRed = citesteIntValid("Tip reducere (1 = Procent %, 2 = Suma fixa RON): ");
+                if (tipRed != 1 && tipRed != 2) {
+                    cout << "Optiune invalida!\n";
+                    break;
+                }
+                double val = citesteDoubleValid("Valoare reducere: ");
+                magazin.aplicaReducereProdus(id, tipRed, val);
+                break;
+            }
+
+            case 7:
+                magazin.afiseazaStatistici();
+                break;
+
+            case 8:
+                magazin.salveazaRaport("raport.out");
+                break;
+
+            case 0:
+                cout << "La revedere!\n";
+                break;
+
+            default:
+                cout << "Optiune inexistenta! Alegeti un numar intre 0 si 8.\n";
+                break;
+        }
+    }
+
+    return 0;
+}
+
